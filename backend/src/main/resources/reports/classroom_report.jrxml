@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="classroom_roster" language="java"
+              pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="32" bottomMargin="32">
+
+    <parameter name="CLASSROOM_NAME" class="java.lang.String"/>
+    <parameter name="CLASS_CODE" class="java.lang.String"/>
+    <parameter name="TEACHER_NAME" class="java.lang.String"/>
+    <parameter name="SECTION" class="java.lang.String"/>
+    <parameter name="TOTAL_ENROLLED" class="java.lang.Long"/>
+    <parameter name="GENERATED_AT" class="java.lang.String"/>
+
+    <field name="studentName" class="java.lang.String"/>
+    <field name="studentEmail" class="java.lang.String"/>
+    <field name="enrolledAt" class="java.lang.String"/>
+
+    <title height="116">
+        <!-- Dark green header banner -->
+        <element kind="rectangle" x="0" y="0" width="515" height="62" radius="6"
+                 backcolor="#14532D" mode="Opaque">
+            <pen lineWidth="0.0"/>
+        </element>
+
+        <element kind="textField" x="16" y="10" width="350" height="28"
+                 forecolor="#FFFFFF" fontSize="19.0" bold="true" vTextAlign="Middle" blankWhenNull="true">
+            <expression><![CDATA[($P{CLASSROOM_NAME} != null ? $P{CLASSROOM_NAME} : "Classroom") + " — Roster"]]></expression>
+        </element>
+
+        <element kind="textField" x="16" y="38" width="350" height="16"
+                 forecolor="#DCFCE7" fontSize="10.0" vTextAlign="Middle" blankWhenNull="true">
+            <expression><![CDATA["Teacher: " + ($P{TEACHER_NAME} != null ? $P{TEACHER_NAME} : "-") + "   •   Section: " + ($P{SECTION} != null ? $P{SECTION} : "-")]]></expression>
+        </element>
+
+        <element kind="textField" x="372" y="16" width="127" height="30"
+                 forecolor="#FFFFFF" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
+            <expression><![CDATA["Code: " + ($P{CLASS_CODE} != null ? $P{CLASS_CODE} : "-")]]></expression>
+        </element>
+
+        <!-- Summary strip -->
+        <element kind="rectangle" x="0" y="72" width="515" height="32" radius="4"
+                 backcolor="#F1F5F9" mode="Opaque">
+            <pen lineWidth="0.5" lineColor="#CBD5E1"/>
+        </element>
+
+        <element kind="textField" x="12" y="78" width="170" height="20"
+                 forecolor="#0F172A" fontSize="10.0" bold="true" vTextAlign="Middle" blankWhenNull="true">
+            <expression><![CDATA["Total Enrolled: " + ($P{TOTAL_ENROLLED} != null ? $P{TOTAL_ENROLLED} : 0L)]]></expression>
+        </element>
+
+        <element kind="textField" x="240" y="78" width="263" height="20"
+                 forecolor="#475569" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
+            <expression><![CDATA["Generated: " + ($P{GENERATED_AT} != null ? $P{GENERATED_AT} : "-")]]></expression>
+        </element>
+    </title>
+
+    <columnHeader height="28">
+        <element kind="rectangle" x="0" y="2" width="515" height="26"
+                 backcolor="#E2E8F0" mode="Opaque">
+            <pen lineWidth="0.0"/>
+        </element>
+
+        <element kind="staticText" x="10" y="2" width="34" height="26"
+                 forecolor="#0F172A" fontSize="10.0" bold="true" vTextAlign="Middle">
+            <text><![CDATA[#]]></text>
+        </element>
+        <element kind="staticText" x="44" y="2" width="176" height="26"
+                 forecolor="#0F172A" fontSize="10.0" bold="true" vTextAlign="Middle">
+            <text><![CDATA[Student]]></text>
+        </element>
+        <element kind="staticText" x="220" y="2" width="185" height="26"
+                 forecolor="#0F172A" fontSize="10.0" bold="true" vTextAlign="Middle">
+            <text><![CDATA[Email]]></text>
+        </element>
+        <element kind="staticText" x="405" y="2" width="100" height="26"
+                 forecolor="#0F172A" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+            <text><![CDATA[Enrolled At]]></text>
+        </element>
+    </columnHeader>
+
+    <detail>
+        <band height="26">
+            <!-- Subtle zebra striping on even rows -->
+            <element kind="rectangle" x="0" y="0" width="515" height="26"
+                     backcolor="#F8FAFC" mode="Opaque">
+                <printWhenExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></printWhenExpression>
+                <pen lineWidth="0.0"/>
+            </element>
+
+            <element kind="textField" x="10" y="0" width="34" height="25"
+                     forecolor="#64748B" fontSize="9.5" vTextAlign="Middle" blankWhenNull="true">
+                <expression><![CDATA[$F{studentName} != null ? String.valueOf($V{REPORT_COUNT}) : ""]]></expression>
+            </element>
+
+            <element kind="textField" x="44" y="0" width="176" height="25"
+                     forecolor="#0F172A" fontSize="10.0" vTextAlign="Middle" blankWhenNull="true">
+                <expression><![CDATA[$F{studentName} != null ? $F{studentName} : "(No enrolled students yet)"]]></expression>
+            </element>
+
+            <element kind="textField" x="220" y="0" width="185" height="25"
+                     forecolor="#334155" fontSize="9.5" vTextAlign="Middle" blankWhenNull="true">
+                <expression><![CDATA[$F{studentEmail}]]></expression>
+            </element>
+
+            <element kind="textField" x="405" y="0" width="100" height="25"
+                     forecolor="#475569" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
+                <expression><![CDATA[$F{enrolledAt}]]></expression>
+            </element>
+
+            <element kind="line" x="0" y="25" width="515" height="1">
+                <pen lineWidth="0.5" lineColor="#E2E8F0"/>
+            </element>
+        </band>
+    </detail>
+
+    <pageFooter height="28">
+        <element kind="line" x="0" y="4" width="515" height="1">
+            <pen lineWidth="0.5" lineColor="#CBD5E1"/>
+        </element>
+
+        <element kind="staticText" x="0" y="9" width="315" height="16"
+                 forecolor="#64748B" fontSize="8.5" vTextAlign="Middle">
+            <text><![CDATA[Classroom Roster Export]]></text>
+        </element>
+
+        <element kind="textField" x="315" y="9" width="200" height="16"
+                 forecolor="#64748B" fontSize="8.5" hTextAlign="Right" vTextAlign="Middle">
+            <expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+</jasperReport>

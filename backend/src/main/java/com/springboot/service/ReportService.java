@@ -1,5 +1,7 @@
 package com.springboot.service;
 
+import com.springboot.dto.ReportDto;
+import com.springboot.repository.ReportRepository;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,16 +15,18 @@ import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.springboot.dto.ReportDto;
-import com.springboot.repository.ReportRepository;
-
 @Service
 public class ReportService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReportService.class);
+    private static final String REPORT_PATH = "reports/classroom_report.jrxml";
 
     private final ReportRepository reportRepository;
     private volatile JasperReport compiledReport;
@@ -49,15 +53,30 @@ public class ReportService {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
         );
 
+        DateTimeFormatter enrolledFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        List<Map<String, Object>> dataRows = rows.stream()
+                .map(r -> {
+                    Map<String, Object> rowMap = new HashMap<>();
+                    rowMap.put("studentName", r.studentName());
+                    rowMap.put("studentEmail", r.studentEmail());
+                    rowMap.put(
+                            "enrolledAt",
+                            r.enrolledAt() == null ? null : r.enrolledAt().format(enrolledFmt)
+                    );
+                    return rowMap;
+                })
+                .toList();
+
         try {
             JasperReport report = getCompiledReport();
-            JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(rows);
+            JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(dataRows);
             JasperPrint print = JasperFillManager.fillReport(report, params, dataSource);
             return JasperExportManager.exportReportToPdf(print);
         } catch (JRException e) {
+            log.error("Failed to generate PDF report for classroomId={}", classroomId, e);
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Failed to generate PDF report"
+                    "Failed to generate PDF report: " + rootCauseMessage(e)
             );
         }
     }
@@ -69,13 +88,29 @@ public class ReportService {
         }
         synchronized (this) {
             if (compiledReport == null) {
-                try (InputStream is = new ClassPathResource("reports/classroom_report.jrxml").getInputStream()) {
+                ClassPathResource resource = new ClassPathResource(REPORT_PATH);
+                if (!resource.exists()) {
+                    throw new JRException("Classpath resource not found: " + REPORT_PATH);
+                }
+                try (InputStream is = resource.getInputStream()) {
                     compiledReport = JasperCompileManager.compileReport(is);
                 } catch (Exception e) {
-                    throw new JRException("Unable to load reports/classroom_report.jrxml", e);
+                    log.error("Unable to compile {}", REPORT_PATH, e);
+                    throw new JRException(
+                            "Unable to load " + REPORT_PATH + ": " + rootCauseMessage(e),
+                            e
+                    );
                 }
             }
             return compiledReport;
         }
+    }
+
+    private static String rootCauseMessage(Throwable t) {
+        Throwable cur = t;
+        while (cur.getCause() != null) {
+            cur = cur.getCause();
+        }
+        return cur.getMessage() != null ? cur.getMessage() : cur.getClass().getSimpleName();
     }
 }
